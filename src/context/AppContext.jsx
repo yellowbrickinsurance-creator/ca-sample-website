@@ -372,7 +372,20 @@ export function AppProvider({ children }) {
       ),
     }));
     logAction('Uploaded Client Document', 'Client Vault', `Shared ${doc.name}`);
-    addToast(`Document "${doc.name}" shared to client vault`);
+    addToast(`Document "${doc.name}" uploaded & shared to client vault`);
+  };
+
+  const deleteClientDocument = (clientId, docId) => {
+    setData((prev) => ({
+      ...prev,
+      clients: prev.clients.map((c) =>
+        c.id === clientId
+          ? { ...c, documents: c.documents.filter((d) => d.id !== docId) }
+          : c
+      ),
+    }));
+    logAction('Removed Client Document', 'Client Vault', `Removed document ${docId}`);
+    addToast('Document removed from client vault', 'info');
   };
 
   const addClientRequest = (clientId, reqItem) => {
@@ -493,6 +506,7 @@ export function AppProvider({ children }) {
     deleteLead,
     saveClient,
     addClientDocument,
+    deleteClientDocument,
     addClientRequest,
     toggleClientRequestStatus,
     saveJobOpening,

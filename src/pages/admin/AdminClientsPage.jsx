@@ -1,11 +1,20 @@
-import React, { useState } from 'react';
-import { Plus, FileText, Upload, CheckCircle2, Clock, FolderLock } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Plus, FileText, Upload, CheckCircle2, Clock, FolderLock, Paperclip, Trash2, Download } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export default function AdminClientsPage() {
-  const { data, darkMode, saveClient, addClientDocument, addClientRequest, toggleClientRequestStatus } =
-    useApp();
+  const {
+    data,
+    darkMode,
+    saveClient,
+    addClientDocument,
+    deleteClientDocument,
+    addClientRequest,
+    toggleClientRequestStatus,
+    addToast,
+  } = useApp();
   const cardBg = darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
+  const fileInputRef = useRef(null);
 
   const [selectedClientId, setSelectedClientId] = useState(data.clients[0]?.id);
   const [showAddClient, setShowAddClient] = useState(false);
@@ -25,7 +34,48 @@ export default function AdminClientsPage() {
     name: '',
     fy: 'FY 2026-27',
     category: 'GST Returns',
+    size: '',
+    fileData: null,
   });
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const sizeKB = Math.max(1, Math.round(file.size / 1024));
+    const sizeLabel = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;
+
+    if (file.size <= 1.5 * 1024 * 1024) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setDocForm((prev) => ({
+          ...prev,
+          name: file.name,
+          size: sizeLabel,
+          fileData: reader.result,
+        }));
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setDocForm((prev) => ({
+        ...prev,
+        name: file.name,
+        size: sizeLabel,
+        fileData: null,
+      }));
+      addToast(`Selected "${file.name}" (${sizeLabel})`, 'info');
+    }
+  };
+
+  const handleDownloadDoc = (doc) => {
+    if (doc.fileData) {
+      const a = document.createElement('a');
+      a.href = doc.fileData;
+      a.download = doc.name;
+      a.click();
+    } else {
+      addToast(`Previewing / downloading ${doc.name}...`, 'info');
+    }
+  };
 
   const [reqInput, setReqInput] = useState({ item: '', dueDate: '2026-12-15' });
 
@@ -182,42 +232,81 @@ export default function AdminClientsPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!docForm.name.trim()) return;
+                if (!docForm.name.trim()) {
+                  addToast('Please select a file or enter a file name', 'error');
+                  return;
+                }
                 addClientDocument(activeClient.id, docForm);
-                setDocForm({ ...docForm, name: '' });
+                setDocForm({ name: '', fy: 'FY 2026-27', category: 'GST Returns', size: '', fileData: null });
+                if (fileInputRef.current) fileInputRef.current.value = '';
               }}
-              className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200/70"
+              className="space-y-3 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200/70"
             >
-              <input
-                type="text"
-                required
-                placeholder="File name (e.g. GSTR3B_Dec26.pdf)"
-                value={docForm.name}
-                onChange={(e) => setDocForm({ ...docForm, name: e.target.value })}
-                className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
-              />
-              <select
-                value={docForm.category}
-                onChange={(e) => setDocForm({ ...docForm, category: e.target.value })}
-                className="px-2.5 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
-              >
-                {[
-                  'ITR & Computations',
-                  'Audited Financials',
-                  'GST Returns',
-                  'TDS Returns',
-                  'ROC Filings',
-                  'Engagement Letters',
-                ].map((cat) => (
-                  <option key={cat}>{cat}</option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B1F3A] text-white text-xs font-bold cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5 text-[#C99A3B]" /> Share File
-              </button>
+              {/* Real File Upload Drop/Browse Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <label className="flex-1 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border-2 border-dashed border-[#C4A66A] bg-white hover:bg-[#F5F1E8]/50 text-xs text-[#10233D] font-semibold cursor-pointer transition">
+                  <span className="inline-flex items-center gap-2 truncate">
+                    <Paperclip className="w-4 h-4 text-[#C4A66A] shrink-0" />
+                    <span className="truncate">
+                      {docForm.name
+                        ? `${docForm.name}${docForm.size ? ` (${docForm.size})` : ''}`
+                        : 'Click to Browse & Upload File (PDF, Excel, Word, Image)...'}
+                    </span>
+                  </span>
+                  <span className="px-2.5 py-1 rounded bg-[#10233D] text-white text-[10px] font-bold shrink-0">
+                    Choose File
+                  </span>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg,.csv,.txt"
+                    onChange={handleFileSelect}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <input
+                  type="text"
+                  required
+                  placeholder="File name (auto-filled on upload)"
+                  value={docForm.name}
+                  onChange={(e) => setDocForm({ ...docForm, name: e.target.value })}
+                  className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
+                />
+                <select
+                  value={docForm.fy}
+                  onChange={(e) => setDocForm({ ...docForm, fy: e.target.value })}
+                  className="px-2.5 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
+                >
+                  {['FY 2026-27', 'FY 2025-26', 'FY 2024-25', 'FY 2023-24'].map((y) => (
+                    <option key={y}>{y}</option>
+                  ))}
+                </select>
+                <select
+                  value={docForm.category}
+                  onChange={(e) => setDocForm({ ...docForm, category: e.target.value })}
+                  className="px-2.5 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
+                >
+                  {[
+                    'ITR & Computations',
+                    'Audited Financials',
+                    'GST Returns',
+                    'TDS Returns',
+                    'ROC Filings',
+                    'Engagement Letters',
+                  ].map((cat) => (
+                    <option key={cat}>{cat}</option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#10233D] text-white text-xs font-bold hover:bg-[#183459] cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5 text-[#C4A66A]" /> Upload &amp; Share
+                </button>
+              </div>
             </form>
 
             {/* Shared Files List */}
@@ -228,20 +317,39 @@ export default function AdminClientsPage() {
               {activeClient.documents.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex items-center justify-between p-3 rounded-xl border border-slate-200/70 text-xs"
+                  className="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200/70 text-xs"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <FileText className="w-4 h-4 text-[#C99A3B]" />
-                    <div>
-                      <div className="font-bold">{doc.name}</div>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <FileText className="w-4 h-4 text-[#C4A66A] shrink-0" />
+                    <div className="min-w-0">
+                      <div className="font-bold truncate">{doc.name}</div>
                       <div className="text-[11px] text-slate-500">
-                        {doc.fy} • {doc.category} • {doc.uploadedAt}
+                        {doc.fy} • {doc.category}
+                        {doc.size ? ` • ${doc.size}` : ''} • {doc.uploadedAt}
                       </div>
                     </div>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                    {doc.status}
-                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="hidden sm:inline px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                      {doc.status}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadDoc(doc)}
+                      className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer"
+                      title="Download file"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteClientDocument(activeClient.id, doc.id)}
+                      className="p-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 text-rose-600 cursor-pointer"
+                      title="Remove file"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

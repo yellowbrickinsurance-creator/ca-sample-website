@@ -61,8 +61,16 @@ export default function ClientPortalPage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => addToast(`Downloading ${doc.name}...`)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#F5F7FA] hover:bg-[#0B1F3A] hover:text-white text-xs font-bold text-[#0B1F3A] border border-slate-200 transition cursor-pointer self-start"
+                      onClick={() => {
+                        if (doc.fileData) {
+                          const a = document.createElement('a');
+                          a.href = doc.fileData;
+                          a.download = doc.name;
+                          a.click();
+                        }
+                        addToast(`Downloading ${doc.name}...`);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#F5F7FA] hover:bg-[#10233D] hover:text-white text-xs font-bold text-[#10233D] border border-slate-200 transition cursor-pointer self-start"
                     >
                       <Download className="w-3.5 h-3.5" /> Download
                     </button>
