@@ -816,10 +816,10 @@ export const INITIAL_DATA = {
   ],
 
   adminUsers: [
-    { id: 'usr-1', name: 'CA Ashok Kumar Mehta', email: 'akmehta@akmehtaca.in', role: 'Super Admin', department: 'Managing Partner', status: 'Active', lastLogin: '2026-12-04 10:15 AM' },
-    { id: 'usr-2', name: 'CA Rohan Malhotra', email: 'rohan@akmehtaca.in', role: 'Partner', department: 'Startup & Global Desk', status: 'Active', lastLogin: '2026-12-04 09:42 AM' },
-    { id: 'usr-3', name: 'Ritu Verma', email: 'ritu.v@akmehtaca.in', role: 'Staff / Article', department: 'Compliance & Vault', status: 'Active', lastLogin: '2026-12-03 06:10 PM' },
-    { id: 'usr-4', name: 'Kunal Sharma', email: 'kunal.cms@akmehtaca.in', role: 'Content Editor', department: 'Knowledge Bank & SEO', status: 'Active', lastLogin: '2026-12-03 04:05 PM' },
+    { id: 'usr-1', name: 'CA Ashok Kumar Mehta', email: 'akmehta@akmehtaca.in', password: 'Admin@123', role: 'Super Admin', department: 'Managing Partner', status: 'Active', lastLogin: '2026-12-04 10:15 AM' },
+    { id: 'usr-2', name: 'CA Rohan Malhotra', email: 'rohan@akmehtaca.in', password: 'Partner@123', role: 'Partner', department: 'Startup & Global Desk', status: 'Active', lastLogin: '2026-12-04 09:42 AM' },
+    { id: 'usr-3', name: 'Ritu Verma', email: 'ritu.v@akmehtaca.in', password: 'Staff@123', role: 'Staff / Article', department: 'Compliance & Vault', status: 'Active', lastLogin: '2026-12-03 06:10 PM' },
+    { id: 'usr-4', name: 'Kunal Sharma', email: 'kunal.cms@akmehtaca.in', password: 'Editor@123', role: 'Content Editor', department: 'Knowledge Bank & SEO', status: 'Active', lastLogin: '2026-12-03 04:05 PM' },
   ],
 
   auditLogs: [

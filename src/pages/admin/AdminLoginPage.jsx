@@ -1,26 +1,27 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Shield, Lock, ArrowLeft, CheckCircle2, KeyRound } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { Shield, Lock, ArrowLeft, CheckCircle2, Eye, EyeOff, ShieldAlert } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { ROLE_PERMISSIONS } from '../../config/rbac';
 
 export default function AdminLoginPage() {
   const { data, loginAdminByEmail } = useApp();
   const navigate = useNavigate();
-  const [email, setEmail] = useState(data.adminUsers[0]?.email || 'akmehta@akmehtaca.in');
-  const [password, setPassword] = useState('demo1234');
-  const [enable2FA, setEnable2FA] = useState(true);
+  const [searchParams] = useSearchParams();
 
-  const handleQuickUserLogin = (userEmail) => {
-    const user = loginAdminByEmail(userEmail);
-    if (user) {
-      navigate('/admin/dashboard');
+  const prefilledEmail = searchParams.get('email') || '';
+  const [email, setEmail] = useState(prefilledEmail);
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (prefilledEmail) {
+      setEmail(prefilledEmail);
     }
-  };
+  }, [prefilledEmail]);
 
   const handleEmailLogin = (e) => {
     e.preventDefault();
-    const user = loginAdminByEmail(email);
+    const user = loginAdminByEmail(email, password);
     if (user) {
       navigate('/admin/dashboard');
     }
@@ -29,41 +30,41 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#F8FAFC]">
       {/* Left Brand Panel */}
-      <div className="lg:col-span-5 bg-[#0B1F3A] text-white p-8 lg:p-12 flex flex-col justify-between border-r-4 border-[#C99A3B]">
+      <div className="lg:col-span-5 bg-[#10233D] text-white p-8 lg:p-12 flex flex-col justify-between border-r-4 border-[#C4A66A]">
         <div>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#DDB55D] hover:text-white mb-10"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[#C4A66A] hover:text-white mb-10"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Public Website
           </Link>
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-[#C99A3B]/15 border border-[#C99A3B] flex items-center justify-center">
-              <Shield className="w-6 h-6 text-[#C99A3B]" />
+            <div className="w-12 h-12 rounded-xl bg-[#C4A66A]/15 border border-[#C4A66A] flex items-center justify-center">
+              <Shield className="w-6 h-6 text-[#C4A66A]" />
             </div>
             <div>
               <h1 className="font-editorial text-2xl font-bold">{data.siteSettings.firmName}</h1>
-              <p className="text-xs uppercase tracking-[0.2em] text-[#C99A3B] font-semibold">
-                Practice CMS &amp; Admin Console
+              <p className="text-xs uppercase tracking-[0.2em] text-[#C4A66A] font-semibold">
+                Restricted Practice Admin Console
               </p>
             </div>
           </div>
 
           <p className="text-sm text-slate-300 leading-relaxed mt-6">
-            Enterprise-grade control center to manage website content, statutory compliance due
-            dates, client leads, encrypted document vaults, and ICAI compliance settings—synced
-            live with your public website.
+            Authorized personnel only. Each Partner, Staff Member, and Content Editor must sign in
+            using their individually assigned email ID and fixed password provisioned by the
+            Managing Partner (Super Admin).
           </p>
 
           <ul className="mt-8 space-y-3 text-xs text-slate-200">
             {[
-              'Real-time Live Sync with Public Website (/)',
-              'Role-Based Access Control (RBAC) & Audit Trail',
-              'CA-Specific Compliance Calendar & Knowledge CMS',
-              '2-Minute White-Label Firm Rebranding Settings',
+              'Strict Role-Based Access Control (RBAC)',
+              'Centrally Managed Fixed Passwords (No Unauthorized Changes)',
+              'Zero Exposure of Other Team Accounts on Login Screen',
+              'Full Sign-In & Activity Audit Trail',
             ].map((item, i) => (
               <li key={i} className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#C99A3B] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#C4A66A] shrink-0" />
                 <span>{item}</span>
               </li>
             ))}
@@ -71,17 +72,19 @@ export default function AdminLoginPage() {
         </div>
 
         <p className="text-[11px] text-slate-400 mt-10">
-          ISO 9001:2015 Quality Aligned • Role-Restricted Access • Encrypted Session
+          Role-Restricted Access • Encrypted Session • Managed by Super Admin
         </p>
       </div>
 
-      {/* Right Login Panel */}
+      {/* Right Private Login Form (No Public User List / No One-Click Bypass) */}
       <div className="lg:col-span-7 flex items-center justify-center p-6 sm:p-12">
         <div className="max-w-md w-full space-y-6">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0B1F3A]">Admin Sign In</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#10233D]">
+              Authorized Admin Sign In
+            </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Use your partner credentials or launch any demo role below for client walkthroughs.
+              Enter your assigned firm email ID and fixed password provided by the Super Admin.
             </p>
           </div>
 
@@ -90,69 +93,66 @@ export default function AdminLoginPage() {
             className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4"
           >
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Admin Email</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Assigned Email ID
+              </label>
               <input
                 type="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm"
+                readOnly={Boolean(prefilledEmail)}
+                placeholder="name@firm.in"
+                className={`w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#10233D] ${
+                  prefilledEmail ? 'bg-slate-100 text-slate-700 font-semibold' : 'bg-white'
+                }`}
               />
+              {prefilledEmail && (
+                <p className="text-[11px] text-[#C4A66A] font-semibold mt-1">
+                  Dedicated staff login link detected — email locked to assigned account.
+                </p>
+              )}
             </div>
+
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm"
-              />
-            </div>
-            <label className="flex items-center justify-between text-xs text-slate-600 cursor-pointer">
-              <span className="inline-flex items-center gap-2">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Fixed Password
+              </label>
+              <div className="relative">
                 <input
-                  type="checkbox"
-                  checked={enable2FA}
-                  onChange={(e) => setEnable2FA(e.target.checked)}
-                  className="accent-[#0B1F3A]"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your assigned fixed password"
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#10233D]"
                 />
-                2FA Hardware / OTP Verification Enabled
-              </span>
-              <KeyRound className="w-3.5 h-3.5 text-[#C99A3B]" />
-            </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#10233D] cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
             <button
               type="submit"
-              className="w-full py-3 rounded-lg bg-[#0B1F3A] text-white text-sm font-bold hover:bg-[#132F56] inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-lg bg-[#10233D] text-white text-sm font-bold hover:bg-[#183459] inline-flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Lock className="w-4 h-4 text-[#C99A3B]" /> Sign In to Admin Console
+              <Lock className="w-4 h-4 text-[#C4A66A]" /> Sign In to Admin Console
             </button>
           </form>
 
-          {/* Dynamic One-Click Team & Demo Role Access (Synced Live with Admin Team) */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#C4A66A]">
-              One-Click Demo &amp; Team Role Access ({data.adminUsers.length})
-            </p>
-            <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-1">
-              {data.adminUsers.map((u) => (
-                <button
-                  key={u.id}
-                  type="button"
-                  onClick={() => handleQuickUserLogin(u.email)}
-                  className="text-left p-3 rounded-xl border border-slate-200 hover:border-[#C4A66A] hover:bg-[#F5F1E8]/60 transition cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#10233D]">
-                      {u.name}{' '}
-                      <span className="text-[#C4A66A] font-semibold">({u.role})</span>
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-500">{u.email}</span>
-                  </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">
-                    {ROLE_PERMISSIONS[u.role]?.description || u.department}
-                  </div>
-                </button>
-              ))}
-            </div>
+          <div className="bg-[#F5F1E8] rounded-xl border border-[#C4A66A]/40 p-4 flex items-start gap-2.5 text-xs text-slate-700">
+            <ShieldAlert className="w-4 h-4 text-[#10233D] shrink-0 mt-0.5" />
+            <span>
+              <strong>Security Policy:</strong> Passwords are fixed and centrally controlled by the{' '}
+              <strong>Super Admin</strong>. Staff &amp; Partners cannot modify passwords or view
+              other team accounts. Contact your Managing Partner for credential help.
+            </span>
           </div>
         </div>
       </div>

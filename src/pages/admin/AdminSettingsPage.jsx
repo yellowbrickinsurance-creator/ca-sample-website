@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { Save, RotateCcw, Download, ShieldCheck, History, Users, Plus, Trash2 } from 'lucide-react';
+import {
+  Save,
+  RotateCcw,
+  Download,
+  ShieldCheck,
+  History,
+  Users,
+  Plus,
+  Trash2,
+  Copy,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 const ROLES_LIST = ['Super Admin', 'Partner', 'Staff / Article', 'Content Editor'];
@@ -12,16 +24,26 @@ export default function AdminSettingsPage() {
     saveAdminUser,
     deleteAdminUser,
     resetDemoData,
+    addToast,
   } = useApp();
   const cardBg = darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
 
   const [form, setForm] = useState(data.siteSettings);
+  const [showPasswords, setShowPasswords] = useState(false);
   const [newUser, setNewUser] = useState({
     name: '',
     email: '',
+    password: '',
     role: 'Staff / Article',
     department: 'Audit & Tax',
   });
+
+  const copyDedicatedLink = (userEmail) => {
+    const base = window.location.href.split('#')[0];
+    const link = `${base}#/admin/login?email=${encodeURIComponent(userEmail)}`;
+    navigator.clipboard?.writeText(link);
+    addToast(`Copied dedicated login link for ${userEmail}`);
+  };
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -188,30 +210,40 @@ export default function AdminSettingsPage() {
 
       {/* Admin Users & RBAC */}
       <div className={`rounded-2xl border p-6 space-y-5 ${cardBg}`}>
-        <div>
-          <h2 className="text-sm font-bold font-sans flex items-center gap-2">
-            <Users className="w-4 h-4 text-[#C4A66A]" /> Admin Team &amp; Role-Based Access (RBAC)
-          </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            Add firm partners/staff or change roles below. Newly added emails can log in immediately
-            at <code>/#/admin/login</code>.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold font-sans flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#C4A66A]" /> Admin Team, Fixed Passwords &amp; Dedicated Links (RBAC)
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              Assign a fixed password to each Partner/Staff (they cannot change it). Use the{' '}
+              <strong>Copy Link</strong> button to share their dedicated locked-email login URL.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowPasswords(!showPasswords)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold cursor-pointer"
+          >
+            {showPasswords ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            {showPasswords ? 'Hide Passwords' : 'Show Passwords'}
+          </button>
         </div>
 
-        {/* Add New Admin Team Member */}
+        {/* Add New Admin Team Member with Fixed Password */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!newUser.name.trim() || !newUser.email.trim()) return;
+            if (!newUser.name.trim() || !newUser.email.trim() || !newUser.password.trim()) return;
             saveAdminUser(newUser);
-            setNewUser({ name: '', email: '', role: 'Staff / Article', department: 'Audit & Tax' });
+            setNewUser({ name: '', email: '', password: '', role: 'Staff / Article', department: 'Audit & Tax' });
           }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200/70"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200/70"
         >
           <input
             type="text"
             required
-            placeholder="Full Name (e.g. CA Neha Jain)"
+            placeholder="Full Name *"
             value={newUser.name}
             onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
             className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
@@ -219,9 +251,17 @@ export default function AdminSettingsPage() {
           <input
             type="email"
             required
-            placeholder="Email (e.g. neha@firm.in)"
+            placeholder="Assigned Email *"
             value={newUser.email}
             onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+            className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
+          />
+          <input
+            type="text"
+            required
+            placeholder="Fixed Password *"
+            value={newUser.password}
+            onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
             className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
           />
           <select
@@ -253,10 +293,10 @@ export default function AdminSettingsPage() {
             <thead className="bg-slate-100 dark:bg-slate-800 uppercase">
               <tr>
                 <th className="py-2.5 px-3">User &amp; Login Email</th>
+                <th className="py-2.5 px-3">Fixed Password</th>
                 <th className="py-2.5 px-3">Assigned Role</th>
-                <th className="py-2.5 px-3">Department</th>
                 <th className="py-2.5 px-3">Last Login</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+                <th className="py-2.5 px-3 text-right">Dedicated Link / Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/60">
@@ -265,6 +305,9 @@ export default function AdminSettingsPage() {
                   <td className="py-2.5 px-3 font-bold">
                     {u.name}
                     <div className="text-[11px] font-normal text-slate-500">{u.email}</div>
+                  </td>
+                  <td className="py-2.5 px-3 font-mono text-xs text-slate-700 dark:text-slate-300">
+                    {showPasswords ? u.password || 'Staff@123' : '••••••••'}
                   </td>
                   <td className="py-2.5 px-3">
                     <select
@@ -277,14 +320,21 @@ export default function AdminSettingsPage() {
                       ))}
                     </select>
                   </td>
-                  <td className="py-2.5 px-3">{u.department}</td>
-                  <td className="py-2.5 px-3 text-slate-500">{u.lastLogin}</td>
-                  <td className="py-2.5 px-3 text-right">
+                  <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap">{u.lastLogin}</td>
+                  <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => copyDedicatedLink(u.email)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F5F1E8] text-[#10233D] border border-[#C4A66A]/50 text-[11px] font-bold hover:bg-[#C4A66A]/20 mr-1.5 cursor-pointer"
+                      title="Copy dedicated locked-email login URL"
+                    >
+                      <Copy className="w-3 h-3" /> Copy Link
+                    </button>
                     {u.role !== 'Super Admin' && (
                       <button
                         type="button"
                         onClick={() => deleteAdminUser(u.id)}
-                        className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                        className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer align-middle"
                         title="Remove user"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

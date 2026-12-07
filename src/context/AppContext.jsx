@@ -123,11 +123,23 @@ export function AppProvider({ children }) {
     return completeAdminSignIn(matched);
   };
 
-  const loginAdminByEmail = (email) => {
+  const getDefaultRolePassword = (role) => {
+    if (role === 'Super Admin') return 'Admin@123';
+    if (role === 'Partner') return 'Partner@123';
+    if (role === 'Staff / Article') return 'Staff@123';
+    return 'Editor@123';
+  };
+
+  const loginAdminByEmail = (email, password) => {
     const cleaned = (email || '').trim().toLowerCase();
     const matched = data.adminUsers.find((u) => u.email.toLowerCase() === cleaned);
     if (!matched) {
-      addToast('No admin account found for this email. Use a valid team email or demo role.', 'error');
+      addToast('Invalid email or password. Access denied.', 'error');
+      return null;
+    }
+    const expectedPass = matched.password || getDefaultRolePassword(matched.role);
+    if ((password || '') !== expectedPass) {
+      addToast('Incorrect fixed password. Contact Super Admin if you need assistance.', 'error');
       return null;
     }
     return completeAdminSignIn(matched);
@@ -143,6 +155,7 @@ export function AppProvider({ children }) {
             {
               ...user,
               id: 'usr-' + Date.now(),
+              password: user.password || getDefaultRolePassword(user.role),
               status: 'Active',
               lastLogin: 'Not logged in yet',
             },
@@ -150,7 +163,7 @@ export function AppProvider({ children }) {
       return { ...prev, adminUsers };
     });
     logAction('Updated Admin Team', 'RBAC Users', `Saved ${user.name} (${user.role})`);
-    addToast(`Team user "${user.name}" (${user.role}) saved`);
+    addToast(`Team user "${user.name}" (${user.role}) saved with fixed password`);
   };
 
   const deleteAdminUser = (id) => {
