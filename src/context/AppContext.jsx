@@ -75,14 +75,52 @@ export function AppProvider({ children }) {
     [adminUser]
   );
 
+  // Format current timestamp helper
+  const getNowStamp = () => {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const time = now.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
+    return `${yyyy}-${mm}-${dd} ${time.toUpperCase()}`;
+  };
+
   // Auth helpers
+  const completeAdminSignIn = (matched) => {
+    const nowStamp = getNowStamp();
+    const updatedUser = { ...matched, lastLogin: nowStamp };
+    setAdminUser(updatedUser);
+    sessionStorage.setItem('akmehta_admin_session', JSON.stringify(updatedUser));
+    setData((prev) => ({
+      ...prev,
+      adminUsers: prev.adminUsers.map((u) =>
+        u.id === matched.id ? { ...u, lastLogin: nowStamp } : u
+      ),
+      auditLogs: [
+        {
+          id: 'log-' + Date.now(),
+          timestamp: nowStamp,
+          user: matched.name,
+          role: matched.role,
+          action: 'Admin Sign In',
+          module: 'RBAC Auth',
+          detail: `${matched.email} signed in (${matched.role})`,
+        },
+        ...prev.auditLogs.slice(0, 49),
+      ],
+    }));
+    addToast(`Signed in as ${matched.name} (${matched.role})`, 'success');
+    return updatedUser;
+  };
+
   const loginAdmin = (roleName = 'Super Admin') => {
     const matched =
       data.adminUsers.find((u) => u.role === roleName) || data.adminUsers[0];
-    setAdminUser(matched);
-    sessionStorage.setItem('akmehta_admin_session', JSON.stringify(matched));
-    addToast(`Signed in as ${matched.name} (${matched.role})`, 'success');
-    return matched;
+    return completeAdminSignIn(matched);
   };
 
   const loginAdminByEmail = (email) => {
@@ -92,10 +130,7 @@ export function AppProvider({ children }) {
       addToast('No admin account found for this email. Use a valid team email or demo role.', 'error');
       return null;
     }
-    setAdminUser(matched);
-    sessionStorage.setItem('akmehta_admin_session', JSON.stringify(matched));
-    addToast(`Signed in as ${matched.name} (${matched.role})`, 'success');
-    return matched;
+    return completeAdminSignIn(matched);
   };
 
   const saveAdminUser = (user) => {
@@ -109,7 +144,7 @@ export function AppProvider({ children }) {
               ...user,
               id: 'usr-' + Date.now(),
               status: 'Active',
-              lastLogin: 'Never',
+              lastLogin: 'Not logged in yet',
             },
           ];
       return { ...prev, adminUsers };
