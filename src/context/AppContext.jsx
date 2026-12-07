@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { INITIAL_DATA } from '../data/seedData';
 
-const STORAGE_KEY = 'akmehta_ca_portal_v1';
+const STORAGE_KEY = 'ybs_ca_template_v2';
 
 const AppContext = createContext(null);
 

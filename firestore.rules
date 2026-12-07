@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for Role-Based Access Control (RBAC)
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isFirmAdmin() {
+      return isSignedIn() && request.auth.token.role in ['super_admin', 'partner'];
+    }
+    function isFirmStaff() {
+      return isSignedIn() && request.auth.token.role in ['super_admin', 'partner', 'staff', 'editor'];
+    }
+
+    // Public informational content (Read-only publicly; Write restricted to Firm Admin/Staff)
+    match /public_config/{docId} {
+      allow read: if true;
+      allow write: if isFirmAdmin();
+    }
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isFirmStaff();
+    }
+    match /articles/{articleId} {
+      allow read: if resource.data.status == 'Published' || isFirmStaff();
+      allow write: if isFirmStaff();
+    }
+    match /due_dates/{dueId} {
+      allow read: if true;
+      allow write: if isFirmStaff();
+    }
+    match /regulatory_updates/{updateId} {
+      allow read: if true;
+      allow write: if isFirmStaff();
+    }
+
+    // Office Enquiries / Career Applications (Write-only from public; Read/Manage by Firm Admins)
+    match /enquiries/{enquiryId} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'message']);
+      allow read, update, delete: if isFirmStaff();
+    }
+
+    // Strict Client Portal Isolation: Client A can NEVER access Client B's records
+    match /clients/{clientId} {
+      allow read: if isFirmStaff() || (isSignedIn() && request.auth.uid == clientId);
+      allow write: if isFirmAdmin();
+
+      match /documents/{docId} {
+        allow read: if isFirmStaff() || (isSignedIn() && request.auth.uid == clientId);
+        allow write: if isFirmStaff();
+      }
+      match /requests/{reqId} {
+        allow read: if isFirmStaff() || (isSignedIn() && request.auth.uid == clientId);
+        allow write: if isFirmStaff();
+      }
+    }
+
+    // Security Audit Logs (Append-only by authenticated users; Read by Super Admin)
+    match /audit_logs/{logId} {
+      allow read: if isFirmAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if false;
+    }
+  }
+}

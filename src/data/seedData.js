@@ -1,108 +1,9 @@
-// Complete, 100% publication-ready seed data for A. K. Mehta & Associates | Chartered Accountants
-// Zero Lorem Ipsum. Designed for immediate client pitch & 2-minute white-label rebranding.
+// Complete, ICAI-conscious configurable seed data powered by src/config/firmConfig.js
+// Designed as the Yellow Brick Solutions Reusable Multi-Client CA Website Template.
+import { FIRM_CONFIG } from '../config/firmConfig';
 
 export const INITIAL_DATA = {
-  siteSettings: {
-    firmName: 'A. K. Mehta & Associates',
-    firmSubtitle: 'Chartered Accountants',
-    estYear: '1998',
-    tagline: 'Trusted Financial Stewardship, Assurance & Strategic Advisory Since 1998',
-    indiaPhone: '+91 11 4562 8900',
-    usPhone: '+1 (914) 555-0192',
-    whatsappNumber: '911145628900',
-    email: 'office@akmehtaca.in',
-    careersEmail: 'careers@akmehtaca.in',
-    copyright: '© 2026 A. K. Mehta & Associates, Chartered Accountants. All Rights Reserved.',
-    showWhatsappWidget: true,
-    showProfileTab: true,
-    icaiDisclaimerEnabled: true,
-    icaiDisclaimerTitle: 'ICAI Website Guidelines — User Acknowledgement & Disclaimer',
-    icaiDisclaimerText:
-      'As per the guidelines of the Institute of Chartered Accountants of India (ICAI), Chartered Accountants are not permitted to solicit work or advertise. By clicking "I Agree" and entering this website, the user acknowledges that: (a) there has been no advertisement, personal communication, solicitation, invitation or inducement of any sort whatsoever from A. K. Mehta & Associates or any of its members to solicit any work through this website; (b) the user wishes to gain more information about the firm for their own information and use; and (c) the information about the firm is provided to the user only on their specific request and any information obtained or materials downloaded from this website is completely at the user’s volition.',
-    hero: {
-      badge: 'ICAI Peer-Reviewed Firm • ISO 9001:2015 • CAG & PSU Bank Empanelled',
-      headline: 'Trusted Financial Stewardship, Assurance & Strategic Advisory Since 1998',
-      subheadline:
-        'A multidisciplinary Chartered Accountancy practice delivering statutory assurance, domestic & international taxation, GST advisory, Virtual CFO services, and global outsourced accounting across four Indian cities and international desks.',
-      image:
-        'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=80',
-      primaryCta: 'Explore Practice Areas',
-      secondaryCta: 'Schedule a Consultation',
-    },
-    stats: [
-      { id: 'st-1', label: 'Years of Legacy', value: '27+', detail: 'Established in 1998' },
-      { id: 'st-2', label: 'Active Clients', value: '650+', detail: 'Corporates, SMEs & Startups' },
-      { id: 'st-3', label: 'Office Locations', value: '4 + US', detail: 'Delhi, Mumbai, Bengaluru, Gurugram' },
-      { id: 'st-4', label: 'Qualified Professionals', value: '40+', detail: 'CAs, CS, LL.Bs & MBAs' },
-    ],
-    sectionsVisible: {
-      complianceTicker: true,
-      aboutMetrics: true,
-      practiceAreas: true,
-      startupBanner: true,
-      industries: true,
-      leadership: true,
-      knowledgePreview: true,
-      consultation: true,
-    },
-    empanelments: [
-      { id: 'emp-1', title: 'ICAI Peer-Reviewed', subtitle: 'Quality Control Certified' },
-      { id: 'emp-2', title: 'ISO 9001:2015', subtitle: 'Quality Management System' },
-      { id: 'emp-3', title: 'CAG Empanelled', subtitle: 'Comptroller & Auditor General' },
-      { id: 'emp-4', title: 'PSU & RBI Panel', subtitle: 'Public Sector Bank Audits' },
-      { id: 'emp-5', title: 'Global CPA Desk', subtitle: 'US / UK / EU Accounting' },
-    ],
-    branches: [
-      {
-        id: 'br-del',
-        city: 'New Delhi (HQ)',
-        address: 'Suite 402–406, Tolstoy House, 15 Tolstoy Marg, Connaught Place, New Delhi – 110001',
-        phone: '+91 11 4562 8900',
-        email: 'delhi@akmehtaca.in',
-        hours: 'Mon – Sat: 9:30 AM – 6:30 PM IST',
-        mapQuery: 'Connaught+Place+New+Delhi',
-      },
-      {
-        id: 'br-mum',
-        city: 'Mumbai',
-        address: '804, Peninsula Business Park, Tower B, Senapati Bapat Marg, Lower Parel, Mumbai – 400013',
-        phone: '+91 22 6814 2300',
-        email: 'mumbai@akmehtaca.in',
-        hours: 'Mon – Sat: 9:30 AM – 6:30 PM IST',
-        mapQuery: 'Lower+Parel+Mumbai',
-      },
-      {
-        id: 'br-blr',
-        city: 'Bengaluru',
-        address: '3rd Floor, Prestige Meridian II, MG Road, Bengaluru, Karnataka – 560001',
-        phone: '+91 80 4123 7700',
-        email: 'bengaluru@akmehtaca.in',
-        hours: 'Mon – Fri: 9:30 AM – 6:30 PM IST',
-        mapQuery: 'MG+Road+Bengaluru',
-      },
-      {
-        id: 'br-ggn',
-        city: 'Gurugram',
-        address: 'Tower 9B, 6th Floor, DLF Cyber City, Phase III, Gurugram, Haryana – 122002',
-        phone: '+91 124 438 9200',
-        email: 'gurugram@akmehtaca.in',
-        hours: 'Mon – Sat: 9:30 AM – 6:30 PM IST',
-        mapQuery: 'DLF+Cyber+City+Gurugram',
-      },
-    ],
-    seo: {
-      metaTitle: 'A. K. Mehta & Associates | Chartered Accountants — Audit, Tax & Advisory',
-      metaDescription:
-        'ICAI Peer-Reviewed Chartered Accountancy firm providing Statutory Audit, Direct & GST Taxation, Virtual CFO, Startup Advisory, and Global Outsourced Accounting.',
-      analyticsId: 'G-AKMEHTA2026',
-    },
-    social: {
-      linkedin: 'https://linkedin.com',
-      twitter: 'https://x.com',
-      youtube: 'https://youtube.com',
-    },
-    profileDownloadsCount: 318,
-  },
+  siteSettings: FIRM_CONFIG,
 
   services: [
     {
@@ -572,6 +473,7 @@ export const INITIAL_DATA = {
   articles: [
     {
       id: 'art-1',
+      slug: 'old-vs-new-income-tax-regime-fy-2026-27',
       title: 'Old vs. New Income Tax Regime: Strategic Tax Planning Checklist for FY 2026-27',
       category: 'Direct Tax',
       author: 'CA Priya Deshmukh',
@@ -587,6 +489,7 @@ export const INITIAL_DATA = {
     },
     {
       id: 'art-2',
+      slug: 'gstr-9-9c-annual-reconciliation-mistakes',
       title: 'GSTR-9 & GSTR-9C Annual Reconciliation: 7 Common Mistakes That Trigger GST Notices',
       category: 'GST & Indirect Tax',
       author: 'CA Meenakshi Iyer',
@@ -602,6 +505,7 @@ export const INITIAL_DATA = {
     },
     {
       id: 'art-3',
+      slug: 'fundraising-readiness-indian-startups-due-diligence',
       title: 'Fundraising Readiness for Indian Startups: Financial & Secretarial Due Diligence Guide',
       category: 'Startup & VCFO',
       author: 'CA Rohan Malhotra',
@@ -617,6 +521,7 @@ export const INITIAL_DATA = {
     },
     {
       id: 'art-4',
+      slug: 'mca-audit-trail-edit-log-compliance-checklist',
       title: 'MCA Audit Trail (Edit Log) Mandate: Practical Compliance Checklist for Companies',
       category: 'Audit & Corporate Law',
       author: 'CA Ashok Kumar Mehta',

@@ -92,7 +92,7 @@ export default function HomePage() {
 
       {/* 2. LIVE STATUTORY COMPLIANCE DUE-DATE TICKER */}
       {siteSettings.sectionsVisible.complianceTicker && tickerDates.length > 0 && (
-        <section className="bg-[#FBF4E4] border-y border-[#C99A3B]/35 py-2.5 overflow-hidden">
+        <section className="bg-[#F5F1E8] border-y border-[#C4A66A]/40 py-2.5 overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
             <div className="inline-flex items-center gap-2 bg-[#0B1F3A] text-white px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider shrink-0">
               <Calendar className="w-3.5 h-3.5 text-[#C99A3B]" />
@@ -178,13 +178,13 @@ export default function HomePage() {
                     alt="Chartered Accountants partner advisory boardroom"
                     className="w-full h-[380px] object-cover"
                   />
-                  <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#061325]/90 to-transparent p-6 text-white">
-                    <p className="text-xs uppercase tracking-widest text-[#DDB55D] font-semibold">
-                      Quality &amp; Ethics First
+                  <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#10233D]/90 to-transparent p-6 text-white">
+                    <p className="text-xs uppercase tracking-widest text-[#C4A66A] font-semibold">
+                      Professional Ethics &amp; Independence
                     </p>
                     <p className="text-sm font-medium mt-1">
-                      Adhering to ICAI Peer Review standards, SQC-1, and ISO 9001:2015 audit
-                      governance across every engagement.
+                      Practising in alignment with ICAI Auditing Standards, Accounting Standards, and
+                      the Code of Ethics.
                     </p>
                   </div>
                 </div>
@@ -196,7 +196,7 @@ export default function HomePage() {
 
       {/* 4. PRACTICE AREAS (3x3 GRID) */}
       {siteSettings.sectionsVisible.practiceAreas && (
-        <section className="py-16 lg:py-22 bg-[#F5F7FA] border-y border-slate-200">
+        <section className="py-16 lg:py-22 bg-[#F5F1E8]/60 border-y border-[#C4A66A]/25">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
               <div className="max-w-2xl">
@@ -456,7 +456,7 @@ export default function HomePage() {
                   {publishedArticles.map((art) => (
                     <Link
                       key={art.id}
-                      to="/knowledge-bank"
+                      to={`/knowledge-bank/${art.slug || art.id}`}
                       className="group flex flex-col sm:flex-row gap-4 bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-md transition p-3"
                     >
                       <img
@@ -491,21 +491,21 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 9. MULTI-CITY OFFICES & CONSULTATION FORM */}
+      {/* 9. MULTI-CITY OFFICES & INFORMATION ENQUIRY */}
       {siteSettings.sectionsVisible.consultation && (
-        <section className="py-16 lg:py-22 bg-[#F5F7FA] border-t border-slate-200">
+        <section className="py-16 lg:py-22 bg-[#F5F1E8]/60 border-t border-[#C4A66A]/25">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5 space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#C99A3B]">
-                  Multi-City Presence
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#C4A66A]">
+                  Office Directory
                 </p>
-                <h2 className="text-3xl font-bold text-[#0B1F3A] mt-2">
-                  Connect with Our Partner Desk
+                <h2 className="text-3xl font-bold text-[#10233D] mt-2">
+                  Office Locations &amp; Contact Information
                 </h2>
                 <p className="text-sm text-slate-600 mt-2">
-                  Select a branch below or submit your requirement for a confidential partner
-                  consultation.
+                  Select an office branch below for verified contact details or submit a specific
+                  informational enquiry.
                 </p>
               </div>
 
@@ -548,13 +548,14 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-              <h3 className="text-2xl font-bold text-[#0B1F3A] mb-1">
-                Schedule a Consultation / Raise a Query
+              <h3 className="text-2xl font-bold text-[#10233D] mb-1">
+                Office Enquiry &amp; Information Request
               </h3>
               <p className="text-xs text-slate-500 mb-6">
-                All inquiries are logged directly into our Partner Desk CRM for prompt response.
+                For informational enquiries only. Submitting this form does not establish a
+                client-professional relationship.
               </p>
-              <ConsultationForm source="Homepage Consultation Form" />
+              <ConsultationForm source="Homepage Information Enquiry" />
             </div>
           </div>
         </section>

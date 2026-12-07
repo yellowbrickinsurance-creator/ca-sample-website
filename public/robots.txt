@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /client-portal
+
+Sitemap: https://yellowbrickinsurance-creator.github.io/ca-sample-website/sitemap.xml

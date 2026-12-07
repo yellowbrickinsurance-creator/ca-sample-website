@@ -39,45 +39,45 @@ export default function PublicLayout() {
       <FirmProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
 
       {/* Top Utility Bar */}
-      <div className="bg-[#061325] text-slate-200 text-xs border-b border-white/10">
+      <div className="bg-[#10233D] text-slate-200 text-xs border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <a
               href={`tel:${siteSettings.indiaPhone}`}
-              className="inline-flex items-center gap-1.5 hover:text-[#C99A3B] transition"
+              className="inline-flex items-center gap-1.5 hover:text-[#C4A66A] transition"
             >
-              <Phone className="w-3.5 h-3.5 text-[#C99A3B]" />
+              <Phone className="w-3.5 h-3.5 text-[#C4A66A]" />
               <span>IN: {siteSettings.indiaPhone}</span>
             </a>
             <a
               href={`tel:${siteSettings.usPhone}`}
-              className="hidden sm:inline-flex items-center gap-1.5 hover:text-[#C99A3B] transition"
+              className="hidden sm:inline-flex items-center gap-1.5 hover:text-[#C4A66A] transition"
             >
-              <Globe className="w-3.5 h-3.5 text-[#C99A3B]" />
-              <span>US Desk: {siteSettings.usPhone}</span>
+              <Globe className="w-3.5 h-3.5 text-[#C4A66A]" />
+              <span>Global Desk: {siteSettings.usPhone}</span>
             </a>
             <a
               href={`mailto:${siteSettings.email}`}
-              className="hidden md:inline-flex items-center gap-1.5 hover:text-[#C99A3B] transition"
+              className="hidden md:inline-flex items-center gap-1.5 hover:text-[#C4A66A] transition"
             >
-              <Mail className="w-3.5 h-3.5 text-[#C99A3B]" />
+              <Mail className="w-3.5 h-3.5 text-[#C4A66A]" />
               <span>{siteSettings.email}</span>
             </a>
           </div>
 
           <div className="flex items-center gap-4">
             <Link
-              to="/client-portal"
-              className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#C99A3B] transition"
+              to="/disclaimer"
+              className="hidden sm:inline-flex items-center gap-1 text-slate-300 hover:text-[#C4A66A] transition"
             >
-              <Lock className="w-3.5 h-3.5 text-[#C99A3B]" /> Client Portal
+              ICAI Notice
             </Link>
-            <span className="text-white/25">|</span>
+            <span className="hidden sm:inline text-white/25">|</span>
             <Link
-              to="/admin"
-              className="inline-flex items-center gap-1.5 font-semibold text-[#DDB55D] hover:text-white transition"
+              to="/client-portal"
+              className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#C4A66A] transition"
             >
-              <Shield className="w-3.5 h-3.5" /> Admin CMS
+              <Lock className="w-3.5 h-3.5 text-[#C4A66A]" /> Client Portal
             </Link>
           </div>
         </div>
@@ -243,13 +243,13 @@ export default function PublicLayout() {
               </NavLink>
             </nav>
 
-            {/* Desktop CTA */}
+            {/* Desktop CTA (Dignified informational contact link) */}
             <div className="hidden lg:flex items-center gap-3 ml-3 shrink-0">
               <Link
                 to="/contact"
-                className="px-4 py-2.5 rounded-lg bg-[#0B1F3A] text-white text-xs font-semibold whitespace-nowrap tracking-wide hover:bg-[#132F56] border border-[#C99A3B]/60 shadow-sm transition"
+                className="px-4 py-2.5 rounded-lg bg-[#10233D] text-white text-xs font-semibold whitespace-nowrap tracking-wide hover:bg-[#183459] border border-[#C4A66A]/60 shadow-sm transition"
               >
-                Book Consultation
+                Office Contact
               </Link>
             </div>
 
@@ -279,7 +279,8 @@ export default function PublicLayout() {
               { to: '/careers', label: 'Careers & Articleship' },
               { to: '/contact', label: 'Contact Us' },
               { to: '/client-portal', label: 'Client Portal Login' },
-              { to: '/admin', label: 'Admin Panel (Demo CMS)' },
+              { to: '/privacy-policy', label: 'Privacy Policy' },
+              { to: '/disclaimer', label: 'Website Disclaimer' },
             ].map((item) => (
               <Link
                 key={item.to}
@@ -347,9 +348,9 @@ export default function PublicLayout() {
                 </div>
               </div>
               <p className="text-xs text-slate-400 leading-relaxed">
-                An ICAI Peer-Reviewed, ISO 9001:2015 certified Chartered Accountancy firm delivering
-                assurance, domestic &amp; cross-border taxation, Virtual CFO, and global outsourced
-                accounting across India and international markets.
+                An informational Chartered Accountancy practice portal providing an overview of
+                professional domains, statutory due dates, and educational tax &amp; regulatory
+                resources in alignment with ICAI Website Guidelines.
               </p>
               <button
                 type="button"
@@ -430,14 +431,14 @@ export default function PublicLayout() {
           <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
             <p>{siteSettings.copyright}</p>
             <div className="flex items-center gap-5">
-              <Link to="/about" className="hover:text-[#C99A3B]">
-                ICAI Disclaimer
+              <Link to="/privacy-policy" className="hover:text-[#C4A66A]">
+                Privacy Policy
               </Link>
-              <Link to="/knowledge-bank" className="hover:text-[#C99A3B]">
-                Knowledge Bank
+              <Link to="/disclaimer" className="hover:text-[#C4A66A]">
+                Website Disclaimer
               </Link>
-              <Link to="/admin" className="text-[#C99A3B] hover:underline">
-                Admin CMS
+              <Link to="/knowledge-bank" className="hover:text-[#C4A66A]">
+                Knowledge Centre
               </Link>
             </div>
           </div>

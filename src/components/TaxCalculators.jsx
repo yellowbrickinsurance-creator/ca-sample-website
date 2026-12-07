@@ -56,6 +56,7 @@ export default function TaxCalculators({ compact = false }) {
   const [tab, setTab] = useState('incomeTax');
 
   // Income Tax State
+  const [fy, setFy] = useState('FY 2026-27 (AY 2027-28)');
   const [income, setIncome] = useState(1800000);
   const [ded80C, setDed80C] = useState(150000);
   const [ded80D, setDed80D] = useState(25000);
@@ -154,6 +155,19 @@ export default function TaxCalculators({ compact = false }) {
         {tab === 'incomeTax' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <span className="text-xs font-bold text-[#10233D] uppercase tracking-wider">
+                  Applicable Financial Year
+                </span>
+                <select
+                  value={fy}
+                  onChange={(e) => setFy(e.target.value)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-[#10233D] bg-[#F5F1E8]"
+                >
+                  <option>FY 2026-27 (AY 2027-28)</option>
+                  <option>FY 2025-26 (AY 2026-27)</option>
+                </select>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -471,6 +485,23 @@ export default function TaxCalculators({ compact = false }) {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Statutory Assumptions & Educational Disclaimer */}
+      <div className="bg-[#F5F1E8] border-t border-[#C4A66A]/30 px-6 py-3 text-[11px] text-slate-600 leading-relaxed">
+        <strong className="text-[#10233D]">Educational Calculator Disclaimer ({fy}):</strong> Results
+        are indicative estimates for resident individuals below 60 years based on standard statutory
+        assumptions (excl. surcharge/special-rate capital gains). Verify applicable Finance Act
+        provisions at{' '}
+        <a
+          href="https://www.incometax.gov.in/"
+          target="_blank"
+          rel="noreferrer"
+          className="underline font-semibold text-[#10233D]"
+        >
+          incometax.gov.in
+        </a>{' '}
+        before filing.
       </div>
     </div>
   );
