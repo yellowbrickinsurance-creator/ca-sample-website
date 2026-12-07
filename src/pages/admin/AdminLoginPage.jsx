@@ -4,22 +4,50 @@ import { Shield, Lock, ArrowLeft, CheckCircle2, KeyRound } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 const DEMO_ROLES = [
-  { role: 'Super Admin', label: 'Super Admin (Managing Partner)', desc: 'Full access to CMS, CRM, Vault, Users & Settings' },
-  { role: 'Partner', label: 'Partner', desc: 'Leads CRM, Client Vault, Compliance & Content' },
-  { role: 'Staff / Article', label: 'Staff / Article', desc: 'Compliance Calendar, Client Docs & Drafts' },
-  { role: 'Content Editor', label: 'Content Editor', desc: 'Website CMS, Newsletters & SEO' },
+  {
+    role: 'Super Admin',
+    email: 'akmehta@akmehtaca.in',
+    label: 'Super Admin (Managing Partner)',
+    desc: 'All 7 Modules: CMS, Compliance, Leads CRM, Client Vault, Careers, Users & Security Settings',
+  },
+  {
+    role: 'Partner',
+    email: 'rohan@akmehtaca.in',
+    label: 'Partner',
+    desc: '6 Modules: Dashboard, CMS, Compliance, Leads CRM, Client Vault & Careers (Settings Locked)',
+  },
+  {
+    role: 'Staff / Article',
+    email: 'ritu.v@akmehtaca.in',
+    label: 'Staff / Article Trainee',
+    desc: '3 Modules Only: Dashboard, Compliance Calendar & Client Document Vault',
+  },
+  {
+    role: 'Content Editor',
+    email: 'kunal.cms@akmehtaca.in',
+    label: 'Content Editor',
+    desc: '3 Modules Only: Dashboard, Website CMS & Knowledge/Articles (Vault & Leads Locked)',
+  },
 ];
 
 export default function AdminLoginPage() {
-  const { data, loginAdmin } = useApp();
+  const { data, loginAdmin, loginAdminByEmail } = useApp();
   const navigate = useNavigate();
   const [email, setEmail] = useState('akmehta@akmehtaca.in');
-  const [password, setPassword] = useState('••••••••••••');
+  const [password, setPassword] = useState('demo1234');
   const [enable2FA, setEnable2FA] = useState(true);
 
-  const handleLogin = (role = 'Super Admin') => {
+  const handleRoleLogin = (role = 'Super Admin') => {
     loginAdmin(role);
     navigate('/admin/dashboard');
+  };
+
+  const handleEmailLogin = (e) => {
+    e.preventDefault();
+    const user = loginAdminByEmail(email);
+    if (user) {
+      navigate('/admin/dashboard');
+    }
   };
 
   return (
@@ -82,10 +110,7 @@ export default function AdminLoginPage() {
           </div>
 
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleLogin('Super Admin');
-            }}
+            onSubmit={handleEmailLogin}
             className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4"
           >
             <div>
@@ -136,10 +161,13 @@ export default function AdminLoginPage() {
                 <button
                   key={r.role}
                   type="button"
-                  onClick={() => handleLogin(r.role)}
-                  className="text-left p-3 rounded-xl border border-slate-200 hover:border-[#C99A3B] hover:bg-[#FBF4E4]/40 transition cursor-pointer"
+                  onClick={() => handleRoleLogin(r.role)}
+                  className="text-left p-3 rounded-xl border border-slate-200 hover:border-[#C4A66A] hover:bg-[#F5F1E8]/60 transition cursor-pointer"
                 >
-                  <div className="text-xs font-bold text-[#0B1F3A]">{r.label}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#10233D]">{r.label}</span>
+                    <span className="text-[10px] font-mono text-slate-500">{r.email}</span>
+                  </div>
                   <div className="text-[11px] text-slate-500 mt-0.5">{r.desc}</div>
                 </button>
               ))}

@@ -1,12 +1,27 @@
 import React, { useState } from 'react';
-import { Save, RotateCcw, Download, ShieldCheck, History, Users } from 'lucide-react';
+import { Save, RotateCcw, Download, ShieldCheck, History, Users, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
+const ROLES_LIST = ['Super Admin', 'Partner', 'Staff / Article', 'Content Editor'];
+
 export default function AdminSettingsPage() {
-  const { data, darkMode, updateSiteSettings, resetDemoData } = useApp();
+  const {
+    data,
+    darkMode,
+    updateSiteSettings,
+    saveAdminUser,
+    deleteAdminUser,
+    resetDemoData,
+  } = useApp();
   const cardBg = darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200';
 
   const [form, setForm] = useState(data.siteSettings);
+  const [newUser, setNewUser] = useState({
+    name: '',
+    email: '',
+    role: 'Staff / Article',
+    department: 'Audit & Tax',
+  });
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -172,18 +187,76 @@ export default function AdminSettingsPage() {
       </form>
 
       {/* Admin Users & RBAC */}
-      <div className={`rounded-2xl border p-6 space-y-4 ${cardBg}`}>
-        <h2 className="text-sm font-bold font-sans flex items-center gap-2">
-          <Users className="w-4 h-4 text-[#C99A3B]" /> Admin Team &amp; Role-Based Access (RBAC)
-        </h2>
+      <div className={`rounded-2xl border p-6 space-y-5 ${cardBg}`}>
+        <div>
+          <h2 className="text-sm font-bold font-sans flex items-center gap-2">
+            <Users className="w-4 h-4 text-[#C4A66A]" /> Admin Team &amp; Role-Based Access (RBAC)
+          </h2>
+          <p className="text-xs text-slate-500 mt-1">
+            Add firm partners/staff or change roles below. Newly added emails can log in immediately
+            at <code>/#/admin/login</code>.
+          </p>
+        </div>
+
+        {/* Add New Admin Team Member */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!newUser.name.trim() || !newUser.email.trim()) return;
+            saveAdminUser(newUser);
+            setNewUser({ name: '', email: '', role: 'Staff / Article', department: 'Audit & Tax' });
+          }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200/70"
+        >
+          <input
+            type="text"
+            required
+            placeholder="Full Name (e.g. CA Neha Jain)"
+            value={newUser.name}
+            onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
+            className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
+          />
+          <input
+            type="email"
+            required
+            placeholder="Email (e.g. neha@firm.in)"
+            value={newUser.email}
+            onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+            className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
+          />
+          <select
+            value={newUser.role}
+            onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
+            className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
+          >
+            {ROLES_LIST.map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+          <input
+            type="text"
+            placeholder="Department"
+            value={newUser.department}
+            onChange={(e) => setNewUser({ ...newUser, department: e.target.value })}
+            className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 bg-white"
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#10233D] text-white text-xs font-bold cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5 text-[#C4A66A]" /> Add Member
+          </button>
+        </form>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-100 dark:bg-slate-800 uppercase">
               <tr>
-                <th className="py-2.5 px-3">User</th>
-                <th className="py-2.5 px-3">Role</th>
+                <th className="py-2.5 px-3">User &amp; Login Email</th>
+                <th className="py-2.5 px-3">Assigned Role</th>
                 <th className="py-2.5 px-3">Department</th>
                 <th className="py-2.5 px-3">Last Login</th>
+                <th className="py-2.5 px-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/60">
@@ -193,9 +266,31 @@ export default function AdminSettingsPage() {
                     {u.name}
                     <div className="text-[11px] font-normal text-slate-500">{u.email}</div>
                   </td>
-                  <td className="py-2.5 px-3 font-bold text-[#C99A3B]">{u.role}</td>
+                  <td className="py-2.5 px-3">
+                    <select
+                      value={u.role}
+                      onChange={(e) => saveAdminUser({ ...u, role: e.target.value })}
+                      className="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-[#10233D] bg-white"
+                    >
+                      {ROLES_LIST.map((r) => (
+                        <option key={r}>{r}</option>
+                      ))}
+                    </select>
+                  </td>
                   <td className="py-2.5 px-3">{u.department}</td>
                   <td className="py-2.5 px-3 text-slate-500">{u.lastLogin}</td>
+                  <td className="py-2.5 px-3 text-right">
+                    {u.role !== 'Super Admin' && (
+                      <button
+                        type="button"
+                        onClick={() => deleteAdminUser(u.id)}
+                        className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                        title="Remove user"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -85,6 +85,48 @@ export function AppProvider({ children }) {
     return matched;
   };
 
+  const loginAdminByEmail = (email) => {
+    const cleaned = (email || '').trim().toLowerCase();
+    const matched = data.adminUsers.find((u) => u.email.toLowerCase() === cleaned);
+    if (!matched) {
+      addToast('No admin account found for this email. Use a valid team email or demo role.', 'error');
+      return null;
+    }
+    setAdminUser(matched);
+    sessionStorage.setItem('akmehta_admin_session', JSON.stringify(matched));
+    addToast(`Signed in as ${matched.name} (${matched.role})`, 'success');
+    return matched;
+  };
+
+  const saveAdminUser = (user) => {
+    setData((prev) => {
+      const exists = prev.adminUsers.some((u) => u.id === user.id);
+      const adminUsers = exists
+        ? prev.adminUsers.map((u) => (u.id === user.id ? user : u))
+        : [
+            ...prev.adminUsers,
+            {
+              ...user,
+              id: 'usr-' + Date.now(),
+              status: 'Active',
+              lastLogin: 'Never',
+            },
+          ];
+      return { ...prev, adminUsers };
+    });
+    logAction('Updated Admin Team', 'RBAC Users', `Saved ${user.name} (${user.role})`);
+    addToast(`Team user "${user.name}" (${user.role}) saved`);
+  };
+
+  const deleteAdminUser = (id) => {
+    setData((prev) => ({
+      ...prev,
+      adminUsers: prev.adminUsers.filter((u) => u.id !== id),
+    }));
+    logAction('Removed Admin User', 'RBAC Users', `Removed user ${id}`);
+    addToast('Admin user removed', 'info');
+  };
+
   const logoutAdmin = () => {
     setAdminUser(null);
     sessionStorage.removeItem('akmehta_admin_session');
@@ -395,6 +437,9 @@ export function AppProvider({ children }) {
     toasts,
     addToast,
     loginAdmin,
+    loginAdminByEmail,
+    saveAdminUser,
+    deleteAdminUser,
     logoutAdmin,
     updateSiteSettings,
     incrementProfileDownload,

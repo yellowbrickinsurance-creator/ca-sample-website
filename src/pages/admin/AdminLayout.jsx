@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, Link, Outlet, Navigate, useNavigate } from 'react-router-dom';
+import { NavLink, Link, Outlet, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   Globe,
@@ -17,22 +17,25 @@ import {
   X,
   Search,
   Shield,
+  Lock,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { hasModuleAccess, getModuleKeyFromPath, ROLE_PERMISSIONS } from '../../config/rbac';
 
 const NAV_ITEMS = [
-  { to: '/admin/dashboard', label: 'Executive Dashboard', icon: LayoutDashboard },
-  { to: '/admin/cms', label: 'Website CMS', icon: Globe },
-  { to: '/admin/compliance', label: 'Compliance & Knowledge', icon: CalendarClock },
-  { to: '/admin/leads', label: 'Leads & Query CRM', icon: Users },
-  { to: '/admin/clients', label: 'Client Document Vault', icon: FolderLock },
-  { to: '/admin/careers', label: 'Careers & Articleship', icon: Briefcase },
-  { to: '/admin/settings', label: 'Settings, ICAI & Audit', icon: Settings },
+  { to: '/admin/dashboard', module: 'dashboard', label: 'Executive Dashboard', icon: LayoutDashboard },
+  { to: '/admin/cms', module: 'cms', label: 'Website CMS', icon: Globe },
+  { to: '/admin/compliance', module: 'compliance', label: 'Compliance & Knowledge', icon: CalendarClock },
+  { to: '/admin/leads', module: 'leads', label: 'Leads & Query CRM', icon: Users },
+  { to: '/admin/clients', module: 'clients', label: 'Client Document Vault', icon: FolderLock },
+  { to: '/admin/careers', module: 'careers', label: 'Careers & Articleship', icon: Briefcase },
+  { to: '/admin/settings', module: 'settings', label: 'Settings, ICAI & Audit', icon: Settings },
 ];
 
 export default function AdminLayout() {
   const { data, adminUser, logoutAdmin, darkMode, setDarkMode } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
@@ -41,6 +44,10 @@ export default function AdminLayout() {
     return <Navigate to="/admin/login" replace />;
   }
 
+  const allowedNavItems = NAV_ITEMS.filter((item) => hasModuleAccess(adminUser.role, item.module));
+  const restrictedCount = NAV_ITEMS.length - allowedNavItems.length;
+  const currentModule = getModuleKeyFromPath(location.pathname);
+  const isCurrentRouteAllowed = hasModuleAccess(adminUser.role, currentModule);
   const newLeadsCount = data.leads.filter((l) => l.status === 'New').length;
 
   return (
@@ -86,7 +93,7 @@ export default function AdminLayout() {
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
+          {allowedNavItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -96,7 +103,7 @@ export default function AdminLayout() {
                 className={({ isActive }) =>
                   `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
                     isActive
-                      ? 'bg-[#C99A3B] text-[#061325] shadow-md'
+                      ? 'bg-[#C4A66A] text-[#091628] shadow-md'
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'
                   }`
                 }
@@ -113,6 +120,18 @@ export default function AdminLayout() {
               </NavLink>
             );
           })}
+
+          {restrictedCount > 0 && (
+            <div className="mt-4 mx-1 p-3 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300 space-y-1">
+              <div className="flex items-center gap-1.5 font-bold text-[#C4A66A]">
+                <Lock className="w-3.5 h-3.5" /> RBAC Active ({adminUser.role})
+              </div>
+              <p className="text-[10px] text-slate-400 leading-relaxed">
+                {restrictedCount} restricted module{restrictedCount > 1 ? 's' : ''} hidden for your
+                role.
+              </p>
+            </div>
+          )}
         </nav>
 
         <div className="p-4 border-t border-white/10 space-y-2.5">
@@ -226,9 +245,42 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        {/* Active Admin Module */}
+        {/* Active Admin Module (Enforced by RBAC Route Guard) */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
-          <Outlet />
+          {isCurrentRouteAllowed ? (
+            <Outlet />
+          ) : (
+            <div className="max-w-lg mx-auto mt-12 bg-white text-slate-800 rounded-2xl border border-slate-200 shadow-sm p-8 text-center space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-[#10233D] text-[#C4A66A] flex items-center justify-center mx-auto">
+                <Lock className="w-7 h-7" />
+              </div>
+              <h2 className="text-xl font-bold text-[#10233D] font-editorial">
+                Access Restricted (RBAC)
+              </h2>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Your current role (<strong>{adminUser.role}</strong>) does not have permission to
+                access this module. {ROLE_PERMISSIONS[adminUser.role]?.description}
+              </p>
+              <div className="flex items-center justify-center gap-3 pt-2">
+                <Link
+                  to="/admin/dashboard"
+                  className="px-4 py-2 rounded-lg bg-[#10233D] text-white text-xs font-bold"
+                >
+                  Return to Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logoutAdmin();
+                    navigate('/admin/login');
+                  }}
+                  className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold cursor-pointer"
+                >
+                  Switch Role
+                </button>
+              </div>
+            </div>
+          )}
         </main>
       </div>
     </div>
