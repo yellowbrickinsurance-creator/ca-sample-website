@@ -340,6 +340,8 @@ export function AppProvider({ children }) {
             {
               ...client,
               id: 'CL-' + (205 + prev.clients.length),
+              password: client.password || 'client123',
+              phone: client.phone || '',
               documents: client.documents || [],
               requests: client.requests || [],
             },
@@ -349,6 +351,17 @@ export function AppProvider({ children }) {
     });
     logAction('Saved Client', 'Client Vault', `Updated client ${client.name}`);
     addToast(`Client "${client.name}" saved`);
+  };
+
+  const updateClientPassword = (clientId, newPassword) => {
+    setData((prev) => ({
+      ...prev,
+      clients: prev.clients.map((c) =>
+        c.id === clientId ? { ...c, password: newPassword } : c
+      ),
+    }));
+    logAction('Password Updated', 'Client Vault', `Client ${clientId} updated portal password`);
+    addToast('Client portal password updated successfully');
   };
 
   const addClientDocument = (clientId, doc) => {
@@ -505,6 +518,7 @@ export function AppProvider({ children }) {
     updateLead,
     deleteLead,
     saveClient,
+    updateClientPassword,
     addClientDocument,
     deleteClientDocument,
     addClientRequest,

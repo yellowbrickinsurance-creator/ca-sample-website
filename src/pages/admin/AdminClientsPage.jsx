@@ -1,5 +1,16 @@
 import React, { useState, useRef } from 'react';
-import { Plus, FileText, Upload, CheckCircle2, Clock, FolderLock, Paperclip, Trash2, Download } from 'lucide-react';
+import {
+  Plus,
+  FileText,
+  Upload,
+  CheckCircle2,
+  Clock,
+  FolderLock,
+  Paperclip,
+  Trash2,
+  Download,
+  MessageCircle,
+} from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export default function AdminClientsPage() {
@@ -27,6 +38,8 @@ export default function AdminClientsPage() {
     assignedPartner: 'CA Ashok Kumar Mehta',
     contactPerson: '',
     email: '',
+    phone: '',
+    password: 'client123',
     portalStatus: 'Active',
   });
 
@@ -163,9 +176,24 @@ export default function AdminClientsPage() {
           />
           <input
             type="email"
-            placeholder="Portal Email"
+            required
+            placeholder="Portal Login Email *"
             value={clientForm.email}
             onChange={(e) => setClientForm({ ...clientForm, email: e.target.value })}
+            className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900"
+          />
+          <input
+            type="tel"
+            placeholder="Client Mobile / WhatsApp (e.g. +91 98...)"
+            value={clientForm.phone}
+            onChange={(e) => setClientForm({ ...clientForm, phone: e.target.value })}
+            className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900"
+          />
+          <input
+            type="text"
+            placeholder="Initial Portal Password (default: client123)"
+            value={clientForm.password}
+            onChange={(e) => setClientForm({ ...clientForm, password: e.target.value })}
             className="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900"
           />
           <div className="md:col-span-3 flex gap-2">
@@ -333,6 +361,17 @@ export default function AdminClientsPage() {
                     <span className="hidden sm:inline px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
                       {doc.status}
                     </span>
+                    <a
+                      href={`https://wa.me/${(activeClient.phone || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                        `Hello ${activeClient.contactPerson || activeClient.name}, your document "${doc.name}" (${doc.fy} - ${doc.category}) has been uploaded to your Secure Client Portal. Please sign in to download.`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 cursor-pointer"
+                      title="Send WhatsApp notification to client"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                    </a>
                     <button
                       type="button"
                       onClick={() => handleDownloadDoc(doc)}
