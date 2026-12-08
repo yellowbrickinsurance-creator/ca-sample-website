@@ -29,86 +29,117 @@ export default function PublicLayout() {
   const [openMenu, setOpenMenu] = useState(null);
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm font-semibold whitespace-nowrap transition-colors py-2 ${
-      isActive ? 'text-[#C99A3B]' : 'text-[#0B1F3A] hover:text-[#C99A3B]'
+    `text-[12px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap transition-colors py-3.5 border-b-2 ${
+      isActive
+        ? 'text-[#C4A66A] border-[#C4A66A]'
+        : 'text-slate-100 border-transparent hover:text-[#C4A66A]'
     }`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#1E293B]">
+    <div className="min-h-screen flex flex-col bg-white text-[#202936]">
       <IcaiDisclaimerModal />
       <FirmProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
 
-      {/* Top Utility Bar */}
-      <div className="bg-[#10233D] text-slate-200 text-xs border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      {/* 1. Slim Top Utility Strip (Warm Ivory) */}
+      <div className="bg-[#F5F1E8] text-[#10233D] text-[11px] border-b border-[#C4A66A]/35">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-medium">
             <a
               href={`tel:${siteSettings.indiaPhone}`}
-              className="inline-flex items-center gap-1.5 hover:text-[#C4A66A] transition"
+              className="inline-flex items-center gap-1.5 hover:text-[#A38448] transition"
             >
-              <Phone className="w-3.5 h-3.5 text-[#C4A66A]" />
+              <Phone className="w-3 h-3 text-[#A38448]" />
               <span>IN: {siteSettings.indiaPhone}</span>
             </a>
             <a
               href={`tel:${siteSettings.usPhone}`}
-              className="hidden sm:inline-flex items-center gap-1.5 hover:text-[#C4A66A] transition"
+              className="hidden sm:inline-flex items-center gap-1.5 hover:text-[#A38448] transition"
             >
-              <Globe className="w-3.5 h-3.5 text-[#C4A66A]" />
+              <Globe className="w-3 h-3 text-[#A38448]" />
               <span>Global Desk: {siteSettings.usPhone}</span>
             </a>
             <a
               href={`mailto:${siteSettings.email}`}
-              className="hidden md:inline-flex items-center gap-1.5 hover:text-[#C4A66A] transition"
+              className="hidden md:inline-flex items-center gap-1.5 hover:text-[#A38448] transition"
             >
-              <Mail className="w-3.5 h-3.5 text-[#C4A66A]" />
+              <Mail className="w-3 h-3 text-[#A38448]" />
               <span>{siteSettings.email}</span>
             </a>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 font-semibold">
             <Link
               to="/disclaimer"
-              className="hidden sm:inline-flex items-center gap-1 text-slate-300 hover:text-[#C4A66A] transition"
+              className="hidden sm:inline-flex items-center gap-1 text-slate-600 hover:text-[#10233D] transition"
             >
               ICAI Notice
             </Link>
-            <span className="hidden sm:inline text-white/25">|</span>
+            <span className="hidden sm:inline text-slate-300">|</span>
             <Link
               to="/client-portal"
-              className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#C4A66A] transition"
+              className="inline-flex items-center gap-1.5 text-[#10233D] hover:text-[#A38448] transition"
             >
-              <Lock className="w-3.5 h-3.5 text-[#C4A66A]" /> Client Portal
+              <Lock className="w-3 h-3 text-[#A38448]" /> Client Portal
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Sticky Main Header (Always Horizontal on Desktop) */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            {/* Brand Logo */}
-            <Link to="/" className="flex items-center gap-3 group">
-              <div className="w-11 h-11 rounded-lg bg-[#0B1F3A] border-2 border-[#C99A3B] flex flex-col items-center justify-center shadow-sm">
-                <span className="text-[#C99A3B] font-extrabold text-sm leading-none tracking-tight">
-                  CA
-                </span>
-                <span className="text-[8px] text-white/80 tracking-widest uppercase mt-0.5">
-                  INDIA
-                </span>
+      {/* 2. Clean White Brand Header */}
+      <div className="bg-white border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="w-10 h-10 rounded-lg bg-[#10233D] border-2 border-[#C4A66A] flex flex-col items-center justify-center shadow-xs shrink-0">
+              <span className="text-[#C4A66A] font-extrabold text-xs leading-none tracking-tight">
+                CA
+              </span>
+              <span className="text-[7px] text-white/85 tracking-widest uppercase mt-0.5">
+                INDIA
+              </span>
+            </div>
+            <div>
+              <div className="font-editorial text-lg sm:text-xl font-bold text-[#10233D] leading-tight group-hover:text-[#183459] transition">
+                {siteSettings.firmName}
               </div>
-              <div>
-                <div className="font-editorial text-lg sm:text-xl font-bold text-[#0B1F3A] leading-tight group-hover:text-[#1D4173] transition">
-                  {siteSettings.firmName}
-                </div>
-                <div className="text-[11px] uppercase tracking-[0.18em] text-[#C99A3B] font-semibold">
-                  {siteSettings.firmSubtitle} • Est. {siteSettings.estYear}
-                </div>
+              <div className="text-[10px] uppercase tracking-[0.2em] text-[#A38448] font-bold">
+                {siteSettings.firmSubtitle} • Est. {siteSettings.estYear}
               </div>
-            </Link>
+            </div>
+          </Link>
 
-            {/* Desktop Horizontal Nav */}
-            <nav className="hidden lg:flex items-center gap-4 xl:gap-5">
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 text-[#10233D] text-xs font-semibold hover:bg-[#F5F1E8] transition cursor-pointer"
+            >
+              <FileDown className="w-3.5 h-3.5 text-[#A38448]" /> Firm Profile
+            </button>
+            <Link
+              to="/contact"
+              className="px-4 py-2 rounded-lg bg-[#10233D] text-white text-xs font-semibold whitespace-nowrap tracking-wide hover:bg-[#183459] border border-[#C4A66A]/60 shadow-xs transition"
+            >
+              Office Contact
+            </Link>
+          </div>
+
+          {/* Mobile Hamburger */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="lg:hidden p-2 rounded-lg text-[#10233D] hover:bg-slate-100 cursor-pointer"
+            aria-label="Toggle navigation"
+          >
+            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
+      </div>
+
+      {/* 3. Dedicated Distinct Page Navigation Bar (Sticky Deep Navy + Champagne Gold) */}
+      <header className="sticky top-0 z-50 bg-[#10233D] border-b-2 border-[#C4A66A] shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav className="hidden lg:flex items-center justify-between">
+            <div className="flex items-center gap-7 xl:gap-9">
               <NavLink to="/" end className={navLinkClass}>
                 Home
               </NavLink>
@@ -124,25 +155,25 @@ export default function PublicLayout() {
               >
                 <Link
                   to="/services"
-                  className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-[#0B1F3A] hover:text-[#C99A3B] py-2 transition"
+                  className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-slate-100 hover:text-[#C4A66A] py-3.5 border-b-2 border-transparent transition"
                 >
-                  Practice Areas <ChevronDown className="w-4 h-4 shrink-0" />
+                  Practice Areas <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[#C4A66A]" />
                 </Link>
                 {openMenu === 'services' && (
-                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-[680px]">
+                  <div className="absolute left-0 top-full pt-1 w-[660px]">
                     <div className="bg-white rounded-xl shadow-2xl border border-slate-200 p-5 grid grid-cols-2 gap-3">
                       {activeServices.map((s) => (
                         <Link
                           key={s.id}
                           to={`/services/${s.slug}`}
                           onClick={() => setOpenMenu(null)}
-                          className="p-2.5 rounded-lg hover:bg-slate-50 transition group block"
+                          className="p-2.5 rounded-lg hover:bg-[#F5F1E8]/60 transition group block"
                         >
-                          <div className="text-sm font-semibold text-[#0B1F3A] group-hover:text-[#C99A3B] flex items-center justify-between">
+                          <div className="text-xs font-bold text-[#10233D] group-hover:text-[#A38448] flex items-center justify-between">
                             <span>{s.title}</span>
                             <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition" />
                           </div>
-                          <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
+                          <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
                             {s.shortDescription}
                           </p>
                         </Link>
@@ -152,7 +183,7 @@ export default function PublicLayout() {
                 )}
               </div>
 
-              {/* Startup & Global Desk Dropdown */}
+              {/* Advisory Desks Dropdown */}
               <div
                 className="relative"
                 onMouseEnter={() => setOpenMenu('desks')}
@@ -160,34 +191,34 @@ export default function PublicLayout() {
               >
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-[#0B1F3A] hover:text-[#C99A3B] py-2 transition cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-slate-100 hover:text-[#C4A66A] py-3.5 border-b-2 border-transparent transition cursor-pointer"
                 >
-                  Advisory Desks <ChevronDown className="w-4 h-4 shrink-0" />
+                  Advisory Desks <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[#C4A66A]" />
                 </button>
                 {openMenu === 'desks' && (
-                  <div className="absolute left-0 top-full pt-2 w-72">
+                  <div className="absolute left-0 top-full pt-1 w-72">
                     <div className="bg-white rounded-xl shadow-2xl border border-slate-200 p-3 space-y-1">
                       <Link
                         to="/startup-corner"
                         onClick={() => setOpenMenu(null)}
-                        className="block p-3 rounded-lg hover:bg-slate-50 transition"
+                        className="block p-3 rounded-lg hover:bg-[#F5F1E8]/60 transition"
                       >
-                        <div className="text-sm font-semibold text-[#0B1F3A]">
+                        <div className="text-xs font-bold text-[#10233D]">
                           Startup Corner &amp; India Entry
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-[11px] text-slate-500 mt-0.5">
                           DPIIT, Incorporation, ESOPs, Virtual CFO &amp; FDI
                         </p>
                       </Link>
                       <Link
                         to="/global-accounting"
                         onClick={() => setOpenMenu(null)}
-                        className="block p-3 rounded-lg hover:bg-slate-50 transition"
+                        className="block p-3 rounded-lg hover:bg-[#F5F1E8]/60 transition"
                       >
-                        <div className="text-sm font-semibold text-[#0B1F3A]">
+                        <div className="text-xs font-bold text-[#10233D]">
                           USA / UK / Europe Accounting
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-[11px] text-slate-500 mt-0.5">
                           QuickBooks, Xero, Zoho, Sage &amp; CPA Firm Pods
                         </p>
                       </Link>
@@ -196,7 +227,7 @@ export default function PublicLayout() {
                 )}
               </div>
 
-              {/* Knowledge Bank Dropdown */}
+              {/* Knowledge Centre Dropdown */}
               <div
                 className="relative"
                 onMouseEnter={() => setOpenMenu('knowledge')}
@@ -204,25 +235,25 @@ export default function PublicLayout() {
               >
                 <Link
                   to="/knowledge-bank"
-                  className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-[#0B1F3A] hover:text-[#C99A3B] py-2 transition"
+                  className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-slate-100 hover:text-[#C4A66A] py-3.5 border-b-2 border-transparent transition"
                 >
-                  Knowledge Bank <ChevronDown className="w-4 h-4 shrink-0" />
+                  Knowledge Centre <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[#C4A66A]" />
                 </Link>
                 {openMenu === 'knowledge' && (
-                  <div className="absolute left-0 top-full pt-2 w-64">
-                    <div className="bg-white rounded-xl shadow-2xl border border-slate-200 p-2 space-y-1 text-sm">
+                  <div className="absolute left-0 top-full pt-1 w-64">
+                    <div className="bg-white rounded-xl shadow-2xl border border-slate-200 p-2 space-y-1">
                       {[
                         { label: 'Tax & Financial Calculators' },
                         { label: 'Statutory Due Date Calendar' },
                         { label: "What's New — Regulatory Updates" },
-                        { label: 'Newsletters & Publications' },
+                        { label: 'Articles & Technical Briefs' },
                         { label: 'Acts, Forms & Govt. Portals' },
                       ].map((item) => (
                         <Link
                           key={item.label}
                           to="/knowledge-bank"
                           onClick={() => setOpenMenu(null)}
-                          className="block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 hover:text-[#0B1F3A] font-medium"
+                          className="block px-3 py-2 rounded-lg text-xs text-slate-700 hover:bg-[#F5F1E8]/60 hover:text-[#10233D] font-semibold"
                         >
                           {item.label}
                         </Link>
@@ -241,28 +272,8 @@ export default function PublicLayout() {
               <NavLink to="/contact" className={navLinkClass}>
                 Contact
               </NavLink>
-            </nav>
-
-            {/* Desktop CTA (Dignified informational contact link) */}
-            <div className="hidden lg:flex items-center gap-3 ml-3 shrink-0">
-              <Link
-                to="/contact"
-                className="px-4 py-2.5 rounded-lg bg-[#10233D] text-white text-xs font-semibold whitespace-nowrap tracking-wide hover:bg-[#183459] border border-[#C4A66A]/60 shadow-sm transition"
-              >
-                Office Contact
-              </Link>
             </div>
-
-            {/* Mobile Hamburger */}
-            <button
-              type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden p-2 rounded-lg text-[#0B1F3A] hover:bg-slate-100 cursor-pointer"
-              aria-label="Toggle navigation"
-            >
-              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
+          </nav>
         </div>
 
         {/* Mobile Drawer */}
